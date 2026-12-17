@@ -71,7 +71,7 @@ async def upload_source(
         raise
 
     background_tasks.add_task(
-        sources.process_source,
+        sources.process_source_safely,
         db,
         source.id,
         path,

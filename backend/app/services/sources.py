@@ -140,6 +140,48 @@ async def process_source(
     await db.commit()
 
 
+async def process_source_safely(
+    db: AsyncSession,
+    source_id: uuid.UUID,
+    path: Path,
+    max_pages: int,
+    embedding_cache_dir: Path,
+) -> None:
+    try:
+        await process_source(db, source_id, path, max_pages, embedding_cache_dir)
+    except Exception:
+        logger.exception("Unexpected error while processing PDF source %s", source_id)
+        await db.rollback()
+        source = await db.get(Source, source_id)
+        if source is None:
+            return
+        source.status = "failed"
+        source.error_message = "Die PDF-Verarbeitung ist unerwartet fehlgeschlagen."
+        await db.commit()
+
+
+async def recover_unfinished_sources(
+    db: AsyncSession,
+    upload_dir: Path,
+    max_pages: int,
+    embedding_cache_dir: Path,
+) -> None:
+    source_ids = await db.scalars(
+        select(Source.id).where(Source.status.in_(("pending", "processing")))
+    )
+    for source_id in source_ids:
+        source = await db.get(Source, source_id)
+        if source is None or source.status not in {"pending", "processing"}:
+            continue
+        await process_source_safely(
+            db,
+            source.id,
+            stored_pdf_path(upload_dir, source.storage_key),
+            max_pages,
+            embedding_cache_dir,
+        )
+
+
 async def delete_source(
     db: AsyncSession, owner_id: uuid.UUID, source_id: uuid.UUID, upload_dir: Path
 ) -> bool:
