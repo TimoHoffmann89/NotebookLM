@@ -7,6 +7,7 @@ from app.core.config import Settings
 from app.core.db import get_session
 from app.models import User
 from app.services import auth
+from app.services.llm import LLMClient
 from app.services.rate_limit import LoginRateLimiter
 
 
@@ -18,8 +19,13 @@ def get_login_limiter(request: Request) -> LoginRateLimiter:
     return request.app.state.login_limiter
 
 
+def get_llm_client(request: Request) -> LLMClient:
+    return request.app.state.llm_client
+
+
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 DbDep = Annotated[AsyncSession, Depends(get_session)]
+LLMDep = Annotated[LLMClient, Depends(get_llm_client)]
 
 
 async def get_current_user(request: Request, db: DbDep, settings: SettingsDep) -> User:

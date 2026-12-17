@@ -35,6 +35,26 @@ describe('request', () => {
     expect(await request('/logout', { method: 'POST' })).toBeUndefined();
   });
 
+  it('sends raw PDF bodies without JSON serialization', async () => {
+    const fetchMock = mockFetch(Response.json({ id: 'source-1' }, { status: 202 }));
+    const file = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
+
+    await request('/notebooks/1/sources', {
+      method: 'POST',
+      rawBody: file,
+      contentType: 'application/pdf',
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/notebooks/1/sources',
+      expect.objectContaining({
+        method: 'POST',
+        body: file,
+        headers: { 'Content-Type': 'application/pdf' },
+      }),
+    );
+  });
+
   it('uses the German detail sent by the server', async () => {
     mockFetch(
       Response.json({ detail: 'Dieser Benutzername ist bereits vergeben.' }, { status: 409 }),
