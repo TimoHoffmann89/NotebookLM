@@ -1,3 +1,4 @@
+import uuid
 from collections.abc import Callable
 
 import pymupdf
@@ -8,7 +9,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.storage import stored_pdf_path
 from app.models import SourcePage
+from app.services import sources
 
 PASSWORD = "a-long-password"
 
@@ -189,3 +192,70 @@ async def test_deleting_notebook_removes_its_uploaded_files(
 
     assert deleted.status_code == 204
     assert not files[0].exists()
+
+
+@pytest.mark.parametrize("initial_status", ["pending", "processing"])
+async def test_unfinished_pdf_processing_is_resumed(
+    client: AsyncClient,
+    settings: Settings,
+    db_session: AsyncSession,
+    initial_status: str,
+) -> None:
+    notebook_id = await setup_notebook(client)
+    pdf = create_pdf("Recovered source text.")
+    storage_key = str(uuid.uuid4())
+    path = stored_pdf_path(settings.upload_dir, storage_key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(pdf)
+    source = await sources.create_source(
+        db_session, uuid.UUID(notebook_id), "recovered.pdf", storage_key, len(pdf)
+    )
+    source.status = initial_status
+    await db_session.commit()
+
+    await sources.recover_unfinished_sources(
+        db_session,
+        settings.upload_dir,
+        settings.max_pdf_pages,
+        settings.embedding_cache_dir,
+    )
+
+    await db_session.refresh(source)
+    assert source.status == "ready"
+    assert source.page_count == 1
+
+
+async def test_unexpected_processing_error_is_logged_and_marked_failed(
+    client: AsyncClient,
+    settings: Settings,
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    notebook_id = await setup_notebook(client)
+    source = await sources.create_source(
+        db_session,
+        uuid.UUID(notebook_id),
+        "broken.pdf",
+        str(uuid.uuid4()),
+        10,
+    )
+
+    async def fail_processing(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("internal detail")
+
+    monkeypatch.setattr(sources, "process_source", fail_processing)
+
+    await sources.process_source_safely(
+        db_session,
+        source.id,
+        settings.upload_dir / "missing.pdf",
+        settings.max_pdf_pages,
+        settings.embedding_cache_dir,
+    )
+
+    await db_session.refresh(source)
+    assert source.status == "failed"
+    assert source.error_message == "Die PDF-Verarbeitung ist unerwartet fehlgeschlagen."
+    assert "Unexpected error while processing PDF source" in caplog.text
+    assert "internal detail" in caplog.text

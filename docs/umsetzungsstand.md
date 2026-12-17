@@ -20,7 +20,7 @@ Stand: 2026-12-17.
 ## Verifiziert
 
 - `docker compose up -d --build`; Health-Endpunkt antwortete mit `{"status":"ok"}`.
-- Backend: 71 pytest-Tests bestanden; Ruff-Check und Formatprüfung sauber.
+- Backend: 75 pytest-Tests bestanden; Ruff-Check und Formatprüfung sauber.
 - Frontend: 40 Vitest-Tests bestanden; `svelte-check` ohne Fehler/Warnungen; Vite-Build
   erfolgreich.
 - Manueller Browser-Ablauf mit laufenden Diensten: Konto erstellt, Notebook und PDF
@@ -33,8 +33,8 @@ Stand: 2026-12-17.
 - Das Login-Rate-Limit ist pro Prozess im Speicher. Für mehrere App-Instanzen ist ein
   gemeinsamer Speicher nicht eingerichtet; siehe [ADR 0002](./adr/0002-single-process-rate-limit.md).
 - Die PDF-Verarbeitung nutzt FastAPI-Hintergrundaufgaben im App-Prozess, keine externe
-  Queue. Ein Prozessabbruch während der Verarbeitung kann einen nicht abgeschlossenen
-  Status hinterlassen.
+  Queue. Unterbrochene `pending`-/`processing`-Quellen werden beim nächsten App-Start
+  erneut verarbeitet.
 - PyMuPDF steht unter AGPL-3.0. Hinweise zur Bereitstellung des Quellcodes bei öffentlichem
   Netzwerkzugriff stehen in der [Demo-Anleitung](./demo.md).
 
