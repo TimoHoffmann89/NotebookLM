@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import * as notebookApi from '../api/notebooks';
+  import PdfViewer from './PdfViewer.svelte';
 
   let { notebook }: { notebook: notebookApi.Notebook } = $props();
 
@@ -9,6 +10,7 @@
   let loading = $state(true);
   let sending = $state(false);
   let error = $state<string | null>(null);
+  let activeCitation = $state<notebookApi.Citation | null>(null);
 
   onMount(() => {
     void loadMessages();
@@ -67,6 +69,10 @@
       });
   }
 
+  function openCitation(citation: notebookApi.Citation | undefined): void {
+    if (citation) activeCitation = citation;
+  }
+
   function errorMessage(cause: unknown): string {
     return cause instanceof Error ? cause.message : 'Der Chat konnte nicht geladen werden.';
   }
@@ -94,13 +100,12 @@
           <p class="whitespace-pre-wrap text-sm">
             {#each answerParts(message) as part, index (`${message.id}-${index}`)}
               {#if part.citation}
-                <a
+                <button
+                  type="button"
                   class="font-medium text-blue-700 underline"
-                  href={`${notebookApi.sourceFileUrl(notebook.id, part.citation.source_id)}#page=${part.citation.page_number}`}
-                  target="_blank"
-                  rel="noreferrer"
+                  onclick={() => openCitation(part.citation)}
                   title={`${part.citation.filename}, Seite ${part.citation.page_number}: ${part.citation.quote}`}
-                >{part.text}</a>
+                >{part.text}</button>
               {:else}
                 {part.text}
               {/if}
@@ -134,3 +139,12 @@
     </form>
   {/if}
 </section>
+
+{#if activeCitation}
+  <PdfViewer
+    fileUrl={notebookApi.sourceFileUrl(notebook.id, activeCitation.source_id)}
+    filename={activeCitation.filename}
+    initialPage={activeCitation.page_number}
+    onClose={() => (activeCitation = null)}
+  />
+{/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import * as notebookApi from '../api/notebooks';
+  import PdfViewer from './PdfViewer.svelte';
 
   let { notebook }: { notebook: notebookApi.Notebook } = $props();
 
@@ -8,6 +9,7 @@
   let loading = $state(true);
   let uploading = $state(false);
   let error = $state<string | null>(null);
+  let activeSource = $state<notebookApi.Source | null>(null);
   let hasLoadedSources = false;
   let pollingTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -125,14 +127,13 @@
           </div>
           <div class="flex shrink-0 gap-2">
             {#if source.status === 'ready'}
-              <a
+              <button
+                type="button"
                 class="rounded border border-slate-300 px-3 py-2 text-sm"
-                href={notebookApi.sourceFileUrl(notebook.id, source.id)}
-                target="_blank"
-                rel="noreferrer"
+                onclick={() => (activeSource = source)}
               >
                 PDF öffnen
-              </a>
+              </button>
             {/if}
             <button
               type="button"
@@ -148,3 +149,12 @@
     </ul>
   {/if}
 </section>
+
+{#if activeSource}
+  <PdfViewer
+    fileUrl={notebookApi.sourceFileUrl(notebook.id, activeSource.id)}
+    filename={activeSource.filename}
+    initialPage={1}
+    onClose={() => (activeSource = null)}
+  />
+{/if}

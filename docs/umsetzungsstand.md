@@ -12,7 +12,8 @@ Stand: 2026-12-17.
   Verarbeitung extrahiert Text pro Seite und zeigt Status sowie verständliche Fehler an.
 - Lokale FastEmbed-Embeddings, PostgreSQL-Hybrid-Retrieval und Chat mit Verlauf,
   Folgefragen, Schwellenwert und serverseitiger Zitatvalidierung.
-- Authentifizierter PDF-Abruf. Zitatlinks enthalten die Quell-ID und die Seitenzahl.
+- Authentifizierter PDF-Abruf. PDF.js zeigt Quellen im App-Viewer an; Zitate öffnen dort
+  direkt die angegebene Seite.
 - Responsive Svelte-Oberfläche und Docker-Compose-Betrieb mit PostgreSQL/pgvector,
   FastAPI und lokalem Ollama.
 
@@ -20,17 +21,15 @@ Stand: 2026-12-17.
 
 - `docker compose up -d --build`; Health-Endpunkt antwortete mit `{"status":"ok"}`.
 - Backend: 71 pytest-Tests bestanden; Ruff-Check und Formatprüfung sauber.
-- Frontend: 35 Vitest-Tests bestanden; `svelte-check` ohne Fehler/Warnungen; Vite-Build
+- Frontend: 40 Vitest-Tests bestanden; `svelte-check` ohne Fehler/Warnungen; Vite-Build
   erfolgreich.
 - Manueller Browser-Ablauf mit laufenden Diensten: Konto erstellt, Notebook und PDF
-  angelegt, PDF verarbeitet und eine lokale Ollama-Antwort mit Zitat erhalten.
+  angelegt, PDF verarbeitet und eine lokale Ollama-Antwort mit Zitat erhalten. PDF.js
+  öffnete die zitierte zweite PDF-Seite im App-Viewer.
 - Bei 390 px Viewport wurde kein horizontaler Überlauf festgestellt.
 
 ## Bekannte Abweichungen und Grenzen
 
-- Es ist kein `pdfjs-dist` integriert. PDF-Dateien werden über den eingebauten PDF-Viewer
-  des Browsers geöffnet; Zitatlinks verwenden dessen `#page=`-Seitenanker. Einheitliches
-  Viewer-Verhalten hängt daher vom Browser ab.
 - Das Login-Rate-Limit ist pro Prozess im Speicher. Für mehrere App-Instanzen ist ein
   gemeinsamer Speicher nicht eingerichtet; siehe [ADR 0002](./adr/0002-single-process-rate-limit.md).
 - Die PDF-Verarbeitung nutzt FastAPI-Hintergrundaufgaben im App-Prozess, keine externe
