@@ -42,7 +42,7 @@ describe('AuthStore', () => {
     expect(other.user).toBeNull();
   });
 
-  it('logout clears the user even if the request fails', async () => {
+  it('logout keeps the user when the request fails', async () => {
     vi.mocked(authApi.me).mockResolvedValue(alice);
     const store = new AuthStore();
     await store.init();
@@ -50,6 +50,6 @@ describe('AuthStore', () => {
 
     await expect(store.logout()).rejects.toThrow('offline');
 
-    expect(store.user).toBeNull();
+    expect(store.user).toEqual(alice);
   });
 });
