@@ -14,6 +14,18 @@ docker compose up --build
 
 Die App läuft dann unter <http://localhost:8000>. Beim Start werden die Migrationen ausgeführt.
 
+### Über einen Tunnel im Internet zeigen (Demo)
+
+Mit einem kostenlosen Cloudflare Quick Tunnel (`cloudflared`, kein Account nötig):
+
+```sh
+cloudflared tunnel --url http://localhost:8000    # gibt https://<name>.trycloudflare.com aus
+ALLOWED_ORIGINS=http://localhost:8000,https://<name>.trycloudflare.com docker compose up --build
+```
+
+Die URL ändert sich bei jedem Start des Tunnels. Der Origin-Check erlaubt bewusst nur exakte
+Treffer, keine Wildcards. Für Demos nur öffentliche PDFs hochladen.
+
 ## Entwicklung
 
 Voraussetzungen: Python 3.12, [uv](https://docs.astral.sh/uv/), Node 22, Docker (für Postgres).

@@ -6,7 +6,9 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+asyncpg://notebooklm:notebooklm@db:5432/notebooklm
-      ALLOWED_ORIGINS: http://localhost:8000
+      # Für einen Tunnel die öffentliche URL setzen, z. B.
+      # ALLOWED_ORIGINS=http://localhost:8000,https://beispiel.trycloudflare.com
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8000}
       # Lokal ohne HTTPS (Safari akzeptiert Secure-Cookies nicht über http://localhost).
       # In Produktion auf true lassen.
       COOKIE_SECURE: "false"
