@@ -46,4 +46,17 @@ describe('App auth gate', () => {
 
     expect(await screen.findByRole('heading', { name: 'Anmelden' })).toBeTruthy();
   });
+
+  it('shows logout failures and keeps the signed-in app visible', async () => {
+    vi.mocked(authApi.me).mockResolvedValue({ id: '1', username: 'alice' });
+    vi.mocked(authApi.logout).mockRejectedValue(new ApiError(0, 'Abmelden fehlgeschlagen.'));
+    vi.mocked(notebooksApi.listNotebooks).mockResolvedValue([]);
+
+    render(App);
+    await fireEvent.click(await screen.findByRole('button', { name: 'Abmelden' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Abmelden fehlgeschlagen.');
+    expect(screen.getByText('alice')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Anmelden' })).toBeNull();
+  });
 });

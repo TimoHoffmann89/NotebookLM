@@ -25,11 +25,8 @@ export class AuthStore {
   }
 
   async logout(): Promise<void> {
-    try {
-      await authApi.logout();
-    } finally {
-      this.user = null;
-    }
+    await authApi.logout();
+    this.user = null;
   }
 }
 
