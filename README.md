@@ -110,8 +110,9 @@ Für PDF-Textextraktion wird PyMuPDF unter AGPL-3.0 verwendet. Bei öffentlichem
 Netzwerkzugriff kann eine Pflicht entstehen, den Nutzern den passenden Quellcode
 anzubieten. Vor einer öffentlichen Demo muss deshalb der exakt laufende Stand auf dem
 verlinkten öffentlichen Branch verfügbar sein; die kurze Dauer oder kleine Nutzerzahl
-ändert diese Lizenzfrage nicht. Dies ist keine Rechtsberatung. Der Browser öffnet
-freigegebene PDFs mit seinem eingebauten PDF-Viewer; PDF.js ist noch nicht integriert.
+ändert diese Lizenzfrage nicht. Dies ist keine Rechtsberatung. Die Anwendung zeigt
+freigegebene PDFs mit PDF.js (`pdfjs-dist`, Apache-2.0) in einem eigenen Viewer an;
+Zitat-Buttons öffnen dort direkt die angegebene Seite.
 
 ## Suche und Chat
 

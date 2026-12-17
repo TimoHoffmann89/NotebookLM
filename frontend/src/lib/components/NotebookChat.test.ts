@@ -59,4 +59,29 @@ describe('NotebookChat', () => {
     expect(notebookApi.askQuestion).not.toHaveBeenCalled();
     expect(input).toHaveProperty('value', 'A multi-line question');
   });
+
+  it('renders citations as buttons that can open the in-app PDF viewer', async () => {
+    vi.mocked(notebookApi.listChatMessages).mockResolvedValue([
+      {
+        id: 'message-3',
+        role: 'assistant',
+        content: 'The result is on page [1].',
+        citations: [
+          {
+            number: 1,
+            source_id: 'source-1',
+            filename: 'research.pdf',
+            page_number: 2,
+            quote: 'Supporting evidence.',
+          },
+        ],
+        created_at: '2026-12-17T12:00:00Z',
+      },
+    ]);
+
+    render(NotebookChat, { props: { notebook } });
+
+    expect(await screen.findByRole('button', { name: '[1]' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: '[1]' })).toBeNull();
+  });
 });

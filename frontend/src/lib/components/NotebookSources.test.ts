@@ -61,6 +61,14 @@ describe('NotebookSources', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Datei ist kein PDF.');
   });
 
+  it('offers the in-app PDF viewer for a processed source', async () => {
+    vi.mocked(notebookApi.listSources).mockResolvedValue([source]);
+    render(NotebookSources, { props: { notebook } });
+
+    expect(await screen.findByRole('button', { name: 'PDF öffnen' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'PDF öffnen' })).toBeNull();
+  });
+
   it('refreshes a processing source until it becomes ready', async () => {
     vi.useFakeTimers();
     const processingSource = { ...source, page_count: null, status: 'processing' as const };
