@@ -16,15 +16,8 @@ Die App läuft dann unter <http://localhost:8000>. Beim Start werden die Migrati
 
 ### Über einen Tunnel im Internet zeigen (Demo)
 
-Mit einem kostenlosen Cloudflare Quick Tunnel (`cloudflared`, kein Account nötig):
-
-```sh
-cloudflared tunnel --url http://localhost:8000    # gibt https://<name>.trycloudflare.com aus
-ALLOWED_ORIGINS=http://localhost:8000,https://<name>.trycloudflare.com docker compose up --build
-```
-
-Die URL ändert sich bei jedem Start des Tunnels. Der Origin-Check erlaubt bewusst nur exakte
-Treffer, keine Wildcards. Für Demos nur öffentliche PDFs hochladen.
+Anleitung für einen kostenlosen Cloudflare Quick Tunnel: [docs/demo.md](./docs/demo.md).
+Kurz: `ALLOWED_ORIGINS` muss die Tunnel-URL enthalten; der Origin-Check erlaubt nur exakte Treffer.
 
 ## Entwicklung
 
