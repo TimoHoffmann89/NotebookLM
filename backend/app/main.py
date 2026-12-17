@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -5,6 +7,7 @@ from fastapi.responses import JSONResponse
 from app.api import auth, health
 from app.core.config import Settings, get_settings
 from app.core.csrf import OriginCheckMiddleware
+from app.core.static import mount_frontend
 from app.services.rate_limit import LoginRateLimiter
 
 
@@ -25,6 +28,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
+    if settings.static_dir:
+        mount_frontend(app, Path(settings.static_dir))
     return app
 
 

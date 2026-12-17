@@ -1,4 +1,18 @@
 services:
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://notebooklm:notebooklm@db:5432/notebooklm
+      ALLOWED_ORIGINS: http://localhost:8000
+      # Lokal ohne HTTPS (Safari akzeptiert Secure-Cookies nicht über http://localhost).
+      # In Produktion auf true lassen.
+      COOKIE_SECURE: "false"
+    ports:
+      - "8000:8000"
+
   db:
     image: pgvector/pgvector:pg16
     environment:
