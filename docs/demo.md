@@ -43,7 +43,7 @@ Die App läuft lokal in Docker und wird über einen Cloudflare Quick Tunnel
    ```
 
 4. Von außen testen, z. B. mit dem Handy im Mobilfunknetz: URL öffnen, registrieren,
-   anmelden, PDF hochladen, Frage stellen, Zitat anklicken.
+   anmelden, ein Notebook erstellen und ein öffentliches PDF hochladen.
 
 ## Während der Demo
 
@@ -57,5 +57,9 @@ Die App läuft lokal in Docker und wird über einen Cloudflare Quick Tunnel
 - `COOKIE_SECURE` steht in `docker-compose.yml` auf `false`. Die Anmeldung funktioniert
   trotzdem; das Cookie hat dann kein `Secure`-Flag.
 - Vor der Präsentation den kompletten Ablauf einmal durchspielen.
-- Prüfen, ob die Notebooks-, Upload- und Chat-Funktionen schon implementiert sind
-  (siehe Stand im README).
+- Der aktuelle Stand enthält Anmeldung, Notebook-Verwaltung und PDF-Upload mit
+  Textextraktion. Chat und Zitate sind noch nicht implementiert (siehe Stand im README).
+- PyMuPDF steht unter AGPL-3.0. Bei Nutzung über den öffentlichen Tunnel muss der
+  korrespondierende Quellcode der gehosteten Version für die Nutzer verfügbar sein.
+  Vor dem Start den exakten Stand daher auf den verlinkten öffentlichen Branch pushen;
+  ein kurzer Test oder ein einzelner Besucher ändert diese Lizenzfrage nicht.

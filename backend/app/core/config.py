@@ -1,5 +1,7 @@
 from functools import lru_cache
+from pathlib import Path
 
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +17,17 @@ class Settings(BaseSettings):
     login_max_attempts: int = 5
     login_window_seconds: int = 900
     static_dir: str | None = None
+    upload_dir: Path = Path("data/uploads")
+    max_upload_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
+    max_pdf_pages: int = Field(default=500, gt=0)
+    embedding_cache_dir: Path = Path("data/models")
+    retrieval_score_threshold: float = Field(default=0.35, ge=0, le=1)
+    retrieval_limit: int = Field(default=4, gt=0, le=20)
+    llm_base_url: str | None = None
+    llm_model: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_max_tokens: int = Field(default=256, gt=0, le=4096)
+    llm_timeout_seconds: float = Field(default=120, gt=0)
 
     @property
     def origins(self) -> set[str]:

@@ -7,9 +7,15 @@ verweisen hierher.
 
 ## Projekt
 
-Kleiner NotebookLM-Klon: Nutzer legen Notebooks an, laden PDFs hoch, stellen Fragen
-und bekommen Antworten mit Zitaten. Ein Klick auf ein Zitat öffnet die Quelle an der
-passenden Stelle. Folgefragen, Login, Persistenz und Mobilnutzung sind Pflicht.
+- Notebooks anlegen, umbenennen und löschen.
+- PDFs in ein Notebook hochladen und für Fragen verarbeiten.
+- Fragen zu den Quellen stellen und Antworten mit Zitaten erhalten.
+- Von einem Zitat direkt zur passenden Stelle in der Quelle springen.
+- Folgefragen im selben Verlauf stellen.
+- Daten bleiben nach dem Neuladen der Seite erhalten.
+- Nutzer sehen nur ihre eigenen Notebooks.
+- Fehlerfälle werden verständlich angezeigt, zum Beispiel kaputte PDFs oder fehlende Treffer.
+- Die Anwendung ist auch auf dem Handy benutzbar.
 
 **Randbedingungen:** ausschließlich Free/Open-Source-Software, kostenloses Hosting,
 schlank und schnell. Keine kostenpflichtigen Dienste, keine proprietären SDKs.

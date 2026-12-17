@@ -17,7 +17,8 @@ RUN uv sync --no-dev
 COPY backend/ ./
 COPY --from=frontend /frontend/dist /app/static
 
-RUN useradd --system --no-create-home app
+RUN useradd --system --create-home --home-dir /home/app app && \
+    mkdir -p /data/uploads /data/models && chown -R app:app /data
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "python -m alembic upgrade head && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000"]

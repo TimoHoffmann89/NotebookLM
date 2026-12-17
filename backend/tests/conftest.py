@@ -13,6 +13,7 @@ from sqlalchemy.pool import NullPool
 from app.core.config import Settings
 from app.core.db import get_session
 from app.main import create_app
+from app.services import embeddings
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
@@ -60,14 +61,38 @@ async def db_session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
 ORIGIN = "https://testserver"
 
 
+class FakeLLM:
+    def __init__(self) -> None:
+        self.calls: list[list[dict[str, str]]] = []
+
+    async def complete(self, messages: list[dict[str, str]]) -> str:
+        self.calls.append(messages)
+        if "eigenständige Suchfrage" in messages[0]["content"]:
+            return "E5 Suchfrage"
+        return "Antwort aus den Quellen [1]. [999]"
+
+
+@pytest.fixture(autouse=True)
+def fake_embedding_calls(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def fake_passages(texts: list[str], cache_dir: Path) -> list[list[float]]:
+        return [[1.0] + [0.0] * 383 for _ in texts]
+
+    async def fake_query(text: str, cache_dir: Path) -> list[float]:
+        return [1.0] + [0.0] * 383
+
+    monkeypatch.setattr(embeddings, "embed_passages", fake_passages)
+    monkeypatch.setattr(embeddings, "embed_query", fake_query)
+
+
 @pytest.fixture
-def settings() -> Settings:
+def settings(tmp_path: Path) -> Settings:
     return Settings(
         database_url=TEST_DATABASE_URL,
         cookie_secure=True,
         allowed_origins=ORIGIN,
         login_max_attempts=3,
         login_window_seconds=60,
+        upload_dir=tmp_path,
     )
 
 
@@ -75,6 +100,7 @@ def settings() -> Settings:
 def make_app(db_session: AsyncSession) -> Callable[[Settings], FastAPI]:
     def factory(settings: Settings) -> FastAPI:
         app = create_app(settings)
+        app.state.llm_client = FakeLLM()
 
         async def override_session() -> AsyncIterator[AsyncSession]:
             yield db_session

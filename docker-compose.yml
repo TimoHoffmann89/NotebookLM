@@ -4,6 +4,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      ollama:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgresql+asyncpg://notebooklm:notebooklm@db:5432/notebooklm
       # Für einen Tunnel die öffentliche URL setzen, z. B.
@@ -12,8 +14,18 @@ services:
       # Lokal ohne HTTPS (Safari akzeptiert Secure-Cookies nicht über http://localhost).
       # In Produktion auf true lassen.
       COOKIE_SECURE: "false"
+      UPLOAD_DIR: /data/uploads
+      EMBEDDING_CACHE_DIR: /data/models
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b}
+      LLM_API_KEY: ${LLM_API_KEY:-ollama}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-256}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-120}
     ports:
       - "8000:8000"
+    volumes:
+      - uploads-data:/data/uploads
+      - models-data:/data/models
 
   db:
     image: pgvector/pgvector:pg16
@@ -32,5 +44,19 @@ services:
       timeout: 3s
       retries: 10
 
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "ps"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
 volumes:
   db-data:
+  uploads-data:
+  models-data:
+  ollama-data:

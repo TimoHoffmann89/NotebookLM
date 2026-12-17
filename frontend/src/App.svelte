@@ -1,5 +1,6 @@
 <script lang="ts">
   import AuthGate from './lib/components/AuthGate.svelte';
+  import NotebookList from './lib/components/NotebookList.svelte';
   import { auth } from './lib/stores/auth.svelte';
 </script>
 
@@ -17,7 +18,18 @@
       </button>
     </div>
   </header>
-  <main class="p-4">
-    <p class="text-slate-600">Hier erscheinen bald deine Notebooks.</p>
+  <main>
+    <NotebookList />
   </main>
 </AuthGate>
+
+<footer class="px-4 py-6 text-center text-sm text-slate-500">
+  <a
+    href="https://github.com/TimoHoffmann89/NotebookLM/tree/develop"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="underline"
+  >
+    Quellcode (AGPL-3.0)
+  </a>
+</footer>

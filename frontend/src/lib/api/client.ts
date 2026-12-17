@@ -21,16 +21,21 @@ function errorMessage(status: number, data: unknown): string {
 
 export async function request<T>(
   path: string,
-  options: { method?: string; body?: unknown } = {},
+  options: { method?: string; body?: unknown; rawBody?: BodyInit; contentType?: string } = {},
 ): Promise<T> {
   const hasBody = options.body !== undefined;
+  const hasRawBody = options.rawBody !== undefined;
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method: options.method ?? 'GET',
       credentials: 'same-origin',
-      headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
-      body: hasBody ? JSON.stringify(options.body) : undefined,
+      headers: hasBody
+        ? { 'Content-Type': 'application/json' }
+        : hasRawBody && options.contentType
+          ? { 'Content-Type': options.contentType }
+          : undefined,
+      body: hasBody ? JSON.stringify(options.body) : options.rawBody,
     });
   } catch {
     throw new ApiError(0, 'Keine Verbindung zum Server. Bitte prüfe deine Internetverbindung.');
